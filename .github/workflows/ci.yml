@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: fmt
+        run: cargo fmt --check
+      # load-dynamic: no ONNX Runtime download at build time. The unit tests
+      # do not create sessions; the model tests are #[ignore]d.
+      - name: test (no models)
+        run: cargo test --no-default-features --features load-dynamic,download,tagger,phash
+      - name: clippy
+        run: cargo clippy --no-default-features --features load-dynamic,download,tagger,phash --all-targets -- -D warnings
+      # The default build links ONNX Runtime downloaded by `ort` at build time.
+      - name: build (default features)
+        run: cargo build --all-targets --features tagger,phash

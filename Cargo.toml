@@ -1,0 +1,60 @@
+[package]
+name = "clip-multilingual-ort"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+description = "Multilingual text-to-image search with CLIP ViT-B/32 on ONNX Runtime, without Python"
+license = "MIT"
+repository = "https://github.com/khrtz/clip-multilingual-ort"
+readme = "README.en.md"
+keywords = ["clip", "onnx", "image-search", "embeddings", "multilingual"]
+categories = ["computer-vision", "multimedia::images"]
+publish = false
+
+[features]
+default = ["download-binaries", "download"]
+# Link ONNX Runtime binaries that `ort` downloads at build time.
+download-binaries = ["ort/download-binaries", "ort/copy-dylibs", "ort/tls-rustls"]
+# Load onnxruntime.{dll,so,dylib} at run time instead (see `runtime`).
+load-dynamic = ["ort/load-dynamic"]
+# Blocking HTTP download of the model files (and, with load-dynamic, ONNX Runtime).
+download = ["dep:ureq", "dep:zip", "dep:tar", "dep:flate2"]
+# WD-Tagger v3 automatic tagging.
+tagger = ["dep:csv"]
+# 64-bit DCT perceptual hash and near-duplicate clustering.
+phash = []
+
+[dependencies]
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "bmp"] }
+tokenizers = { version = "0.22", default-features = false, features = ["onig"] }
+safetensors = "0.6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+csv = { version = "1", optional = true }
+ureq = { version = "3", optional = true }
+zip = { version = "2", default-features = false, features = ["deflate"], optional = true }
+tar = { version = "0.4", optional = true }
+flate2 = { version = "1", optional = true }
+
+[[example]]
+name = "search"
+required-features = ["download"]
+
+[[example]]
+name = "dedup"
+required-features = ["phash"]
+
+[[example]]
+name = "tag"
+required-features = ["tagger", "download"]
+
+[package.metadata.docs.rs]
+features = ["load-dynamic", "download", "tagger", "phash"]
+no-default-features = true
+
+[[example]]
+name = "evaluate"
+required-features = ["download", "phash"]

@@ -1,0 +1,13 @@
+/target/
+# model files, ONNX Runtime, sample photos and fonts are downloaded, never committed
+/models/
+/samples/
+/fonts/
+*.onnx
+*.safetensors
+*.part
+# local outputs
+/clip-index.tsv
+__pycache__/
+*.pyc
+.env
