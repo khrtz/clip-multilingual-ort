@@ -234,7 +234,9 @@ impl ClipModel {
             )));
         }
         Ok(flat
-            .chunks_exact(EMBED_DIM)
+            .as_chunks::<EMBED_DIM>()
+            .0
+            .iter()
             .map(|c| {
                 let mut v = c.to_vec();
                 l2_normalize(&mut v);
